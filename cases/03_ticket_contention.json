@@ -1,0 +1,135 @@
+{
+  "case_id": "03_ticket_contention",
+  "description": "两连接竞争同一票据 T-RACE：seq1/2 两个 ClientHello 同持 T-RACE；C1 先通过恢复复核、其早期数据四门全过并预留票据；C2 的恢复复核在防重放账本上遇到 C1 的在途预留，首个失败 TICKET_REPLAY_IN_FLIGHT（致命），其早期数据被隔离；C1 双方完成证明齐备后交付并原子消费票据。C2 即使后续完成证明有效也不能洗白重放。",
+  "policy": {
+    "service_id": "svc-pay-gateway",
+    "min_protocol": "TLS1.2",
+    "protocol_preference": ["TLS1.3", "TLS1.2"],
+    "min_cipher_rank": 28,
+    "cipher_preference": [
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256",
+      "TLS_AES_128_GCM_SHA256",
+      "ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_CHACHA20_POLY1305",
+      "ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+    ],
+    "allowed_alpn": ["h2", "http/1.1"],
+    "alpn_preference": ["h2", "http/1.1"],
+    "require_alpn": true,
+    "early_data": {"enabled": true, "max_items": 16, "max_bytes": 4096, "require_idempotency_key": true},
+    "ticket": {"ttl_events": 200, "allow_fallback": true}
+  },
+  "cert_conclusions": {},
+  "tickets": [
+    {
+      "ticket_id": "T-RACE",
+      "bound_service": "svc-pay-gateway",
+      "bound_alpn": "h2",
+      "bound_config_digest": "sha256:ef8435c23bf7277d",
+      "issued_seq": 0,
+      "expires_seq": 200,
+      "scope_note": "TLS1.3 + TLS_AES_256_GCM_SHA384 + h2；单一防重放账本只允许一次成功交付消费"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "connection_id": "C1",
+      "type": "client_hello",
+      "client_protocols": ["TLS1.3"],
+      "client_cipher_groups": ["TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256"],
+      "client_alpn": ["h2"],
+      "ticket_id": "T-RACE",
+      "early_data_offered": true
+    },
+    {
+      "seq": 2,
+      "connection_id": "C2",
+      "type": "client_hello",
+      "client_protocols": ["TLS1.3"],
+      "client_cipher_groups": ["TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256"],
+      "client_alpn": ["h2"],
+      "ticket_id": "T-RACE",
+      "early_data_offered": true
+    },
+    {
+      "seq": 3,
+      "connection_id": "C1",
+      "type": "resumption_check",
+      "ticket_id": "T-RACE",
+      "claimed_conclusion": "ok"
+    },
+    {
+      "seq": 4,
+      "connection_id": "C1",
+      "type": "server_hello",
+      "selected_protocol": "TLS1.3",
+      "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+      "selected_alpn": "h2",
+      "handshake_mode": "resumed",
+      "ticket_id": "T-RACE"
+    },
+    {
+      "seq": 5,
+      "connection_id": "C1",
+      "type": "early_data",
+      "ticket_id": "T-RACE",
+      "items": [
+        {"idempotency_key": "idem-c1-charge-001", "payload": "CHARGE-C1-4200", "bytes": 16}
+      ]
+    },
+    {
+      "seq": 6,
+      "connection_id": "C2",
+      "type": "resumption_check",
+      "ticket_id": "T-RACE",
+      "claimed_conclusion": "ok",
+      "decoded_detail": "票据密码学有效性校验通过；但独立账本可见 T-RACE 已被 C1 在途预留"
+    },
+    {
+      "seq": 7,
+      "connection_id": "C2",
+      "type": "server_hello",
+      "selected_protocol": "TLS1.3",
+      "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+      "selected_alpn": "h2",
+      "handshake_mode": "resumed",
+      "ticket_id": "T-RACE"
+    },
+    {
+      "seq": 8,
+      "connection_id": "C2",
+      "type": "early_data",
+      "ticket_id": "T-RACE",
+      "items": [
+        {"idempotency_key": "idem-c2-charge-002", "payload": "CHARGE-C2-9999", "bytes": 16}
+      ]
+    },
+    {
+      "seq": 9,
+      "connection_id": "C2",
+      "type": "server_finished",
+      "proof": "valid"
+    },
+    {
+      "seq": 10,
+      "connection_id": "C2",
+      "type": "client_finished",
+      "proof": "valid"
+    },
+    {
+      "seq": 11,
+      "connection_id": "C1",
+      "type": "server_finished",
+      "proof": "valid"
+    },
+    {
+      "seq": 12,
+      "connection_id": "C1",
+      "type": "client_finished",
+      "proof": "valid"
+    }
+  ]
+}

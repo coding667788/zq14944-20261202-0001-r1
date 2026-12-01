@@ -1,0 +1,431 @@
+{
+  "tool": "tls-resume-handshake-adjudicator",
+  "version": "1.0.0",
+  "case_id": "01_ticket_cross_protocol",
+  "case_description": "票据跨协议：T-XP 绑定应用协议 h2，本次客户端只宣告 http/1.1；恢复复核以 TICKET_ALPN_MISMATCH 合规失败并回退完整握手；旧恢复分支上的早期数据必须被隔离，不得交付。",
+  "replay_clock": "event_seq_ascending",
+  "limits": {
+    "max_connections": 4,
+    "max_events": 26,
+    "max_tickets": 6
+  },
+  "policy": {
+    "service_id": "svc-pay-gateway",
+    "min_protocol": "TLS1.2",
+    "protocol_preference": [
+      "TLS1.3",
+      "TLS1.2"
+    ],
+    "min_cipher_rank": 28,
+    "cipher_preference": [
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256",
+      "TLS_AES_128_GCM_SHA256",
+      "ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_CHACHA20_POLY1305",
+      "ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+    ],
+    "allowed_alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alpn_preference": [
+      "h2",
+      "http/1.1"
+    ],
+    "require_alpn": true,
+    "early_data": {
+      "enabled": true,
+      "max_items": 16,
+      "max_bytes": 4096,
+      "require_idempotency_key": true
+    },
+    "ticket": {
+      "ttl_events": 200,
+      "allow_fallback": true
+    }
+  },
+  "summary": {
+    "connections_total": 1,
+    "connections_failed": 0,
+    "completed_full": 0,
+    "completed_resumed": 0,
+    "completed_via_full_fallback": 1,
+    "early_data_delivered_connections": 0,
+    "early_data_items_total": 1,
+    "early_data_delivered": 0,
+    "early_data_isolated": 1,
+    "early_data_buffered_pending": 0,
+    "early_data_discarded": 0,
+    "tickets_total_supplied": 1,
+    "tickets_consumed": [],
+    "consistent_result_updates": 0,
+    "findings_total": 2
+  },
+  "connections": [
+    {
+      "connection_id": "C1",
+      "state": "COMPLETED_FULL_AFTER_RESUME_FAILURE",
+      "handshake_mode": "full",
+      "fell_back_to_full_handshake": true,
+      "recovery": {
+        "from_code": "TICKET_ALPN_MISMATCH",
+        "via": "full_handshake",
+        "at_seq": 3,
+        "policy_allows_fallback": true
+      },
+      "negotiation": {
+        "protocol": "TLS1.3",
+        "cipher_group": "TLS_AES_256_GCM_SHA384",
+        "alpn": "http/1.1",
+        "failures": [],
+        "protocol_common": [
+          "TLS1.3",
+          "TLS1.2"
+        ],
+        "cipher_common": [
+          "TLS_AES_256_GCM_SHA384",
+          "TLS_CHACHA20_POLY1305_SHA256"
+        ],
+        "alpn_common": [
+          "http/1.1"
+        ]
+      },
+      "recorded_selection": {
+        "selected_protocol": "TLS1.3",
+        "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+        "selected_alpn": "http/1.1",
+        "handshake_mode": "full",
+        "ticket_id": "T-XP"
+      },
+      "selection_validation_codes": [],
+      "certificate": {
+        "cert_id": "cert-ok-1",
+        "conclusion": "valid",
+        "accepted": true,
+        "supplied": {
+          "conclusion": "valid",
+          "subject": "pay.example",
+          "issuer": "Symbolic-CA"
+        }
+      },
+      "resumption": {
+        "seq": 2,
+        "ticket_id": "T-XP",
+        "recorded_conclusion": "TICKET_ALPN_MISMATCH",
+        "adjudicated": "rejected",
+        "adjudicated_code": "TICKET_ALPN_MISMATCH",
+        "checks": {
+          "existence": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "expiry": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "service": {
+            "pass": true,
+            "code": null,
+            "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+          },
+          "alpn": {
+            "pass": false,
+            "code": "TICKET_ALPN_MISMATCH",
+            "detail": "bound='h2' current='http/1.1'"
+          },
+          "config_digest": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "ledger": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          }
+        }
+      },
+      "completion_proofs": {
+        "client_finished": {
+          "seq": 7,
+          "valid": true,
+          "proof": "valid"
+        },
+        "server_finished": {
+          "seq": 6,
+          "valid": true,
+          "proof": "valid"
+        },
+        "both_valid": true
+      },
+      "first_failure": {
+        "code": "TICKET_ALPN_MISMATCH",
+        "message": "票据绑定的应用协议(ALPN)与当前协商不一致（跨协议票据）（恢复校验独立复核未通过）",
+        "seq": 2,
+        "event_type": "resumption_check",
+        "detail": "恢复校验独立复核未通过",
+        "recoverable": true
+      },
+      "early_data": [
+        {
+          "audit_id": "ED-C1-5-0",
+          "seq": 5,
+          "connection_id": "C1",
+          "event_type": "early_data",
+          "item_index": 0,
+          "ticket_id": "T-XP",
+          "idempotency_key": "idem-xp-old-1",
+          "payload": "OLD-BRANCH-ORDER#1",
+          "bytes": 19,
+          "size_within_policy": true,
+          "decision": "rejected",
+          "disposition": "isolated_gate_rejected",
+          "failure_code": "TICKET_ALPN_MISMATCH",
+          "all_failure_codes": [
+            "TICKET_ALPN_MISMATCH"
+          ],
+          "gates": {
+            "ticket": {
+              "pass": true,
+              "code": null,
+              "detail": {
+                "existence": {
+                  "pass": true,
+                  "code": null,
+                  "detail": null
+                },
+                "expiry": {
+                  "pass": true,
+                  "code": null,
+                  "detail": null
+                },
+                "service": {
+                  "pass": true,
+                  "code": null,
+                  "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+                }
+              }
+            },
+            "ledger": {
+              "pass": true,
+              "code": null,
+              "detail": null,
+              "ledger_state": "available"
+            },
+            "protocol": {
+              "pass": false,
+              "code": "TICKET_ALPN_MISMATCH",
+              "detail": {
+                "alpn": "bound='h2' current='http/1.1'"
+              },
+              "checks": [
+                "TICKET_ALPN_MISMATCH"
+              ]
+            },
+            "idempotency": {
+              "pass": true,
+              "code": null,
+              "key": "idem-xp-old-1"
+            }
+          },
+          "delivered_at_seq": null
+        }
+      ],
+      "timeline": [
+        {
+          "seq": 1,
+          "type": "client_hello",
+          "decision": "negotiated",
+          "code": null
+        },
+        {
+          "seq": 2,
+          "type": "resumption_check",
+          "decision": "rejected",
+          "code": "TICKET_ALPN_MISMATCH"
+        },
+        {
+          "seq": 3,
+          "type": "server_hello",
+          "decision": "selected",
+          "code": null
+        },
+        {
+          "seq": 4,
+          "type": "certificate",
+          "decision": "valid",
+          "code": null
+        },
+        {
+          "seq": 5,
+          "type": "early_data",
+          "decision": "isolated",
+          "code": "TICKET_ALPN_MISMATCH"
+        },
+        {
+          "seq": 6,
+          "type": "server_finished",
+          "decision": "proof_valid",
+          "code": null
+        },
+        {
+          "seq": 7,
+          "type": "client_finished",
+          "decision": "proof_valid",
+          "code": null
+        }
+      ]
+    }
+  ],
+  "early_data_audit": [
+    {
+      "audit_id": "ED-C1-5-0",
+      "seq": 5,
+      "connection_id": "C1",
+      "event_type": "early_data",
+      "item_index": 0,
+      "ticket_id": "T-XP",
+      "idempotency_key": "idem-xp-old-1",
+      "payload": "OLD-BRANCH-ORDER#1",
+      "bytes": 19,
+      "size_within_policy": true,
+      "decision": "rejected",
+      "disposition": "isolated_gate_rejected",
+      "failure_code": "TICKET_ALPN_MISMATCH",
+      "all_failure_codes": [
+        "TICKET_ALPN_MISMATCH"
+      ],
+      "gates": {
+        "ticket": {
+          "pass": true,
+          "code": null,
+          "detail": {
+            "existence": {
+              "pass": true,
+              "code": null,
+              "detail": null
+            },
+            "expiry": {
+              "pass": true,
+              "code": null,
+              "detail": null
+            },
+            "service": {
+              "pass": true,
+              "code": null,
+              "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+            }
+          }
+        },
+        "ledger": {
+          "pass": true,
+          "code": null,
+          "detail": null,
+          "ledger_state": "available"
+        },
+        "protocol": {
+          "pass": false,
+          "code": "TICKET_ALPN_MISMATCH",
+          "detail": {
+            "alpn": "bound='h2' current='http/1.1'"
+          },
+          "checks": [
+            "TICKET_ALPN_MISMATCH"
+          ]
+        },
+        "idempotency": {
+          "pass": true,
+          "code": null,
+          "key": "idem-xp-old-1"
+        }
+      },
+      "delivered_at_seq": null
+    }
+  ],
+  "ledger_final": {},
+  "ledger_trace": [],
+  "idempotency_committed": {},
+  "consistent_updates": [],
+  "findings": [
+    {
+      "seq": 2,
+      "connection_id": "C1",
+      "event_type": "resumption_check",
+      "code": "TICKET_ALPN_MISMATCH",
+      "message": "票据绑定的应用协议(ALPN)与当前协商不一致（跨协议票据）（恢复校验独立复核未通过）",
+      "recoverable": true,
+      "first_failure_for_connection": true,
+      "detail": "恢复校验独立复核未通过"
+    },
+    {
+      "seq": 5,
+      "connection_id": "C1",
+      "event_type": "early_data",
+      "code": "TICKET_ALPN_MISMATCH",
+      "message": "票据绑定的应用协议(ALPN)与当前协商不一致（跨协议票据）（早期数据项 ED-C1-5-0 四门未全部通过：['TICKET_ALPN_MISMATCH']）",
+      "recoverable": true,
+      "first_failure_for_connection": false,
+      "detail": "早期数据项 ED-C1-5-0 四门未全部通过：['TICKET_ALPN_MISMATCH']"
+    }
+  ],
+  "event_trace": [
+    {
+      "seq": 1,
+      "connection_id": "C1",
+      "type": "client_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 2,
+      "connection_id": "C1",
+      "type": "resumption_check",
+      "outcome": "TICKET_ALPN_MISMATCH"
+    },
+    {
+      "seq": 3,
+      "connection_id": "C1",
+      "type": "server_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 4,
+      "connection_id": "C1",
+      "type": "certificate",
+      "outcome": "ok"
+    },
+    {
+      "seq": 5,
+      "connection_id": "C1",
+      "type": "early_data",
+      "outcome": "TICKET_ALPN_MISMATCH"
+    },
+    {
+      "seq": 6,
+      "connection_id": "C1",
+      "type": "server_finished",
+      "outcome": "ok"
+    },
+    {
+      "seq": 7,
+      "connection_id": "C1",
+      "type": "client_finished",
+      "outcome": "ok"
+    }
+  ],
+  "ticket_catalog": [
+    {
+      "ticket_id": "T-XP",
+      "bound_service": "svc-pay-gateway",
+      "bound_alpn": "h2",
+      "bound_config_digest": "sha256:ef8435c23bf7277d",
+      "issued_seq": 0,
+      "expires_seq": 200,
+      "scope_note": "原会话 TLS1.3 + TLS_AES_256_GCM_SHA384 + h2"
+    }
+  ],
+  "issued_tickets": []
+}

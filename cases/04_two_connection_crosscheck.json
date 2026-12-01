@@ -1,0 +1,123 @@
+{
+  "case_id": "04_two_connection_crosscheck",
+  "description": "2 连接核对基线：C-A 无票据走标准完整握手（http/1.1），C-B 持匹配票据 T-B 走恢复握手并交付早期数据（h2）。两条独立路径均应成功，用于交叉核对协商代数、证书门禁、完成证明与原子交付/消费的基准行为。",
+  "policy": {
+    "service_id": "svc-pay-gateway",
+    "min_protocol": "TLS1.2",
+    "protocol_preference": ["TLS1.3", "TLS1.2"],
+    "min_cipher_rank": 28,
+    "cipher_preference": [
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256",
+      "TLS_AES_128_GCM_SHA256",
+      "ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_CHACHA20_POLY1305",
+      "ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+    ],
+    "allowed_alpn": ["h2", "http/1.1"],
+    "alpn_preference": ["h2", "http/1.1"],
+    "require_alpn": true,
+    "early_data": {"enabled": true, "max_items": 16, "max_bytes": 4096, "require_idempotency_key": true},
+    "ticket": {"ttl_events": 200, "allow_fallback": true}
+  },
+  "cert_conclusions": {
+    "cert-ok-2": {"conclusion": "valid", "subject": "crosscheck.example", "issuer": "Symbolic-CA"}
+  },
+  "tickets": [
+    {
+      "ticket_id": "T-B",
+      "bound_service": "svc-pay-gateway",
+      "bound_alpn": "h2",
+      "bound_config_digest": "sha256:ef8435c23bf7277d",
+      "issued_seq": 0,
+      "expires_seq": 200,
+      "scope_note": "TLS1.3 + TLS_AES_256_GCM_SHA384 + h2"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "connection_id": "C-A",
+      "type": "client_hello",
+      "client_protocols": ["TLS1.3", "TLS1.2"],
+      "client_cipher_groups": ["TLS_AES_256_GCM_SHA384", "ECDHE_RSA_WITH_AES_256_GCM_SHA384"],
+      "client_alpn": ["http/1.1"]
+    },
+    {
+      "seq": 2,
+      "connection_id": "C-A",
+      "type": "server_hello",
+      "selected_protocol": "TLS1.3",
+      "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+      "selected_alpn": "http/1.1",
+      "handshake_mode": "full"
+    },
+    {
+      "seq": 3,
+      "connection_id": "C-A",
+      "type": "certificate",
+      "cert_id": "cert-ok-2"
+    },
+    {
+      "seq": 4,
+      "connection_id": "C-A",
+      "type": "server_finished",
+      "proof": "valid"
+    },
+    {
+      "seq": 5,
+      "connection_id": "C-A",
+      "type": "client_finished",
+      "proof": "valid"
+    },
+    {
+      "seq": 6,
+      "connection_id": "C-B",
+      "type": "client_hello",
+      "client_protocols": ["TLS1.3"],
+      "client_cipher_groups": ["TLS_CHACHA20_POLY1305_SHA256", "TLS_AES_256_GCM_SHA384"],
+      "client_alpn": ["h2"],
+      "ticket_id": "T-B",
+      "early_data_offered": true
+    },
+    {
+      "seq": 7,
+      "connection_id": "C-B",
+      "type": "resumption_check",
+      "ticket_id": "T-B",
+      "claimed_conclusion": "ok"
+    },
+    {
+      "seq": 8,
+      "connection_id": "C-B",
+      "type": "server_hello",
+      "selected_protocol": "TLS1.3",
+      "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+      "selected_alpn": "h2",
+      "handshake_mode": "resumed",
+      "ticket_id": "T-B"
+    },
+    {
+      "seq": 9,
+      "connection_id": "C-B",
+      "type": "early_data",
+      "ticket_id": "T-B",
+      "items": [
+        {"idempotency_key": "idem-crosscheck-b-1", "payload": "BIZ-HELLO", "bytes": 9}
+      ]
+    },
+    {
+      "seq": 10,
+      "connection_id": "C-B",
+      "type": "server_finished",
+      "proof": "valid"
+    },
+    {
+      "seq": 11,
+      "connection_id": "C-B",
+      "type": "client_finished",
+      "proof": "valid"
+    }
+  ]
+}

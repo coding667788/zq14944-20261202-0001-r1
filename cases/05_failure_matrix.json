@@ -1,0 +1,103 @@
+{
+  "case_id": "05_failure_matrix",
+  "description": "失败判定矩阵（4 连接 / 18 事件 / 2 票据）：C-D 记录选择低于最低套件秩；C-E 预校验证书过期；C-F 早期数据已缓冲但客户端完成证明无效 → 缓冲丢弃且票据预留回滚；C-G 重放初始账本中已消费的 T-OLD → TICKET_REPLAY_CONSUMED 致命。用于核对确定性首失败码与原子回滚。",
+  "policy": {
+    "service_id": "svc-pay-gateway",
+    "min_protocol": "TLS1.2",
+    "protocol_preference": ["TLS1.3", "TLS1.2"],
+    "min_cipher_rank": 28,
+    "cipher_preference": [
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256",
+      "TLS_AES_128_GCM_SHA256",
+      "ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_CHACHA20_POLY1305",
+      "ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+    ],
+    "allowed_alpn": ["h2", "http/1.1"],
+    "alpn_preference": ["h2", "http/1.1"],
+    "require_alpn": true,
+    "early_data": {"enabled": true, "max_items": 16, "max_bytes": 4096, "require_idempotency_key": true},
+    "ticket": {"ttl_events": 200, "allow_fallback": true}
+  },
+  "cert_conclusions": {
+    "cert-ok-1": {"conclusion": "valid", "subject": "pay.example", "issuer": "Symbolic-CA"},
+    "cert-expired": {"conclusion": "expired", "subject": "legacy.example", "issuer": "Symbolic-CA"}
+  },
+  "tickets": [
+    {
+      "ticket_id": "T-F",
+      "bound_service": "svc-pay-gateway",
+      "bound_alpn": "h2",
+      "bound_config_digest": "sha256:ef8435c23bf7277d",
+      "issued_seq": 0,
+      "expires_seq": 200
+    },
+    {
+      "ticket_id": "T-OLD",
+      "bound_service": "svc-pay-gateway",
+      "bound_alpn": "h2",
+      "bound_config_digest": "sha256:ef8435c23bf7277d",
+      "issued_seq": 0,
+      "expires_seq": 200,
+      "scope_note": "回放前已被历史连接 C-PRIOR 成功交付消费"
+    }
+  ],
+  "replay_ledger": [
+    {"ticket_id": "T-OLD", "state": "consumed", "consumer_connection_id": "C-PRIOR", "seq": 0}
+  ],
+  "events": [
+    {"seq": 1, "connection_id": "C-D", "type": "client_hello",
+     "client_protocols": ["TLS1.3", "TLS1.2", "TLS1.1"],
+     "client_cipher_groups": ["TLS_AES_256_GCM_SHA384", "RSA_WITH_3DES_EDE_CBC_SHA"],
+     "client_alpn": ["h2", "http/1.1"]},
+    {"seq": 2, "connection_id": "C-D", "type": "server_hello",
+     "selected_protocol": "TLS1.2",
+     "selected_cipher_group": "RSA_WITH_3DES_EDE_CBC_SHA",
+     "selected_alpn": "http/1.1",
+     "handshake_mode": "full"},
+    {"seq": 3, "connection_id": "C-D", "type": "certificate", "cert_id": "cert-ok-1"},
+    {"seq": 4, "connection_id": "C-D", "type": "server_finished", "proof": "valid"},
+    {"seq": 5, "connection_id": "C-D", "type": "client_finished", "proof": "valid"},
+
+    {"seq": 6, "connection_id": "C-E", "type": "client_hello",
+     "client_protocols": ["TLS1.3"],
+     "client_cipher_groups": ["TLS_AES_256_GCM_SHA384"],
+     "client_alpn": ["h2"]},
+    {"seq": 7, "connection_id": "C-E", "type": "server_hello",
+     "selected_protocol": "TLS1.3",
+     "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+     "selected_alpn": "h2",
+     "handshake_mode": "full"},
+    {"seq": 8, "connection_id": "C-E", "type": "certificate", "cert_id": "cert-expired"},
+    {"seq": 9, "connection_id": "C-E", "type": "server_finished", "proof": "valid"},
+    {"seq": 10, "connection_id": "C-E", "type": "client_finished", "proof": "valid"},
+
+    {"seq": 11, "connection_id": "C-F", "type": "client_hello",
+     "client_protocols": ["TLS1.3"],
+     "client_cipher_groups": ["TLS_AES_256_GCM_SHA384"],
+     "client_alpn": ["h2"],
+     "ticket_id": "T-F", "early_data_offered": true},
+    {"seq": 12, "connection_id": "C-F", "type": "resumption_check",
+     "ticket_id": "T-F", "claimed_conclusion": "ok"},
+    {"seq": 13, "connection_id": "C-F", "type": "server_hello",
+     "selected_protocol": "TLS1.3",
+     "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+     "selected_alpn": "h2",
+     "handshake_mode": "resumed", "ticket_id": "T-F"},
+    {"seq": 14, "connection_id": "C-F", "type": "early_data", "ticket_id": "T-F",
+     "items": [{"idempotency_key": "idem-f-rollback-1", "payload": "ORDER-F-7", "bytes": 9}]},
+    {"seq": 15, "connection_id": "C-F", "type": "server_finished", "proof": "valid"},
+    {"seq": 16, "connection_id": "C-F", "type": "client_finished", "proof": "invalid",
+     "decoded_detail": "客户端 Finished 的 MAC 校验失败"},
+
+    {"seq": 17, "connection_id": "C-G", "type": "client_hello",
+     "client_protocols": ["TLS1.3"],
+     "client_cipher_groups": ["TLS_AES_256_GCM_SHA384"],
+     "client_alpn": ["h2"],
+     "ticket_id": "T-OLD", "early_data_offered": true},
+    {"seq": 18, "connection_id": "C-G", "type": "resumption_check",
+     "ticket_id": "T-OLD", "claimed_conclusion": "ok"}
+  ]
+}

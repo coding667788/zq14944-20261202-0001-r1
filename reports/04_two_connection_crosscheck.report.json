@@ -1,0 +1,543 @@
+{
+  "tool": "tls-resume-handshake-adjudicator",
+  "version": "1.0.0",
+  "case_id": "04_two_connection_crosscheck",
+  "case_description": "2 连接核对基线：C-A 无票据走标准完整握手（http/1.1），C-B 持匹配票据 T-B 走恢复握手并交付早期数据（h2）。两条独立路径均应成功，用于交叉核对协商代数、证书门禁、完成证明与原子交付/消费的基准行为。",
+  "replay_clock": "event_seq_ascending",
+  "limits": {
+    "max_connections": 4,
+    "max_events": 26,
+    "max_tickets": 6
+  },
+  "policy": {
+    "service_id": "svc-pay-gateway",
+    "min_protocol": "TLS1.2",
+    "protocol_preference": [
+      "TLS1.3",
+      "TLS1.2"
+    ],
+    "min_cipher_rank": 28,
+    "cipher_preference": [
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256",
+      "TLS_AES_128_GCM_SHA256",
+      "ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_CHACHA20_POLY1305",
+      "ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+    ],
+    "allowed_alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alpn_preference": [
+      "h2",
+      "http/1.1"
+    ],
+    "require_alpn": true,
+    "early_data": {
+      "enabled": true,
+      "max_items": 16,
+      "max_bytes": 4096,
+      "require_idempotency_key": true
+    },
+    "ticket": {
+      "ttl_events": 200,
+      "allow_fallback": true
+    }
+  },
+  "summary": {
+    "connections_total": 2,
+    "connections_failed": 0,
+    "completed_full": 1,
+    "completed_resumed": 0,
+    "completed_via_full_fallback": 0,
+    "early_data_delivered_connections": 1,
+    "early_data_items_total": 1,
+    "early_data_delivered": 1,
+    "early_data_isolated": 0,
+    "early_data_buffered_pending": 0,
+    "early_data_discarded": 0,
+    "tickets_total_supplied": 1,
+    "tickets_consumed": [
+      "T-B"
+    ],
+    "consistent_result_updates": 1,
+    "findings_total": 0
+  },
+  "connections": [
+    {
+      "connection_id": "C-A",
+      "state": "COMPLETED_FULL_HANDSHAKE",
+      "handshake_mode": "full",
+      "fell_back_to_full_handshake": false,
+      "recovery": null,
+      "negotiation": {
+        "protocol": "TLS1.3",
+        "cipher_group": "TLS_AES_256_GCM_SHA384",
+        "alpn": "http/1.1",
+        "failures": [],
+        "protocol_common": [
+          "TLS1.3",
+          "TLS1.2"
+        ],
+        "cipher_common": [
+          "TLS_AES_256_GCM_SHA384"
+        ],
+        "alpn_common": [
+          "http/1.1"
+        ]
+      },
+      "recorded_selection": {
+        "selected_protocol": "TLS1.3",
+        "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+        "selected_alpn": "http/1.1",
+        "handshake_mode": "full",
+        "ticket_id": null
+      },
+      "selection_validation_codes": [],
+      "certificate": {
+        "cert_id": "cert-ok-2",
+        "conclusion": "valid",
+        "accepted": true,
+        "supplied": {
+          "conclusion": "valid",
+          "subject": "crosscheck.example",
+          "issuer": "Symbolic-CA"
+        }
+      },
+      "resumption": null,
+      "completion_proofs": {
+        "client_finished": {
+          "seq": 5,
+          "valid": true,
+          "proof": "valid"
+        },
+        "server_finished": {
+          "seq": 4,
+          "valid": true,
+          "proof": "valid"
+        },
+        "both_valid": true
+      },
+      "first_failure": null,
+      "early_data": [],
+      "timeline": [
+        {
+          "seq": 1,
+          "type": "client_hello",
+          "decision": "negotiated",
+          "code": null
+        },
+        {
+          "seq": 2,
+          "type": "server_hello",
+          "decision": "selected",
+          "code": null
+        },
+        {
+          "seq": 3,
+          "type": "certificate",
+          "decision": "valid",
+          "code": null
+        },
+        {
+          "seq": 4,
+          "type": "server_finished",
+          "decision": "proof_valid",
+          "code": null
+        },
+        {
+          "seq": 5,
+          "type": "client_finished",
+          "decision": "proof_valid",
+          "code": null
+        }
+      ]
+    },
+    {
+      "connection_id": "C-B",
+      "state": "EARLY_DATA_DELIVERED",
+      "handshake_mode": "resumed",
+      "fell_back_to_full_handshake": false,
+      "recovery": null,
+      "negotiation": {
+        "protocol": "TLS1.3",
+        "cipher_group": "TLS_AES_256_GCM_SHA384",
+        "alpn": "h2",
+        "failures": [],
+        "protocol_common": [
+          "TLS1.3"
+        ],
+        "cipher_common": [
+          "TLS_AES_256_GCM_SHA384",
+          "TLS_CHACHA20_POLY1305_SHA256"
+        ],
+        "alpn_common": [
+          "h2"
+        ]
+      },
+      "recorded_selection": {
+        "selected_protocol": "TLS1.3",
+        "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+        "selected_alpn": "h2",
+        "handshake_mode": "resumed",
+        "ticket_id": "T-B"
+      },
+      "selection_validation_codes": [],
+      "certificate": null,
+      "resumption": {
+        "seq": 7,
+        "ticket_id": "T-B",
+        "recorded_conclusion": "ok",
+        "adjudicated": "accepted",
+        "adjudicated_code": null,
+        "checks": {
+          "existence": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "expiry": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "service": {
+            "pass": true,
+            "code": null,
+            "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+          },
+          "alpn": {
+            "pass": true,
+            "code": null,
+            "detail": "bound='h2' current='h2'"
+          },
+          "config_digest": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "ledger": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          }
+        }
+      },
+      "completion_proofs": {
+        "client_finished": {
+          "seq": 11,
+          "valid": true,
+          "proof": "valid"
+        },
+        "server_finished": {
+          "seq": 10,
+          "valid": true,
+          "proof": "valid"
+        },
+        "both_valid": true
+      },
+      "first_failure": null,
+      "early_data": [
+        {
+          "audit_id": "ED-C-B-9-0",
+          "seq": 9,
+          "connection_id": "C-B",
+          "event_type": "early_data",
+          "item_index": 0,
+          "ticket_id": "T-B",
+          "idempotency_key": "idem-crosscheck-b-1",
+          "payload": "BIZ-HELLO",
+          "bytes": 9,
+          "size_within_policy": true,
+          "decision": "accepted",
+          "disposition": "delivered",
+          "failure_code": null,
+          "all_failure_codes": [],
+          "gates": {
+            "ticket": {
+              "pass": true,
+              "code": null,
+              "detail": {
+                "existence": {
+                  "pass": true,
+                  "code": null,
+                  "detail": null
+                },
+                "expiry": {
+                  "pass": true,
+                  "code": null,
+                  "detail": null
+                },
+                "service": {
+                  "pass": true,
+                  "code": null,
+                  "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+                }
+              }
+            },
+            "ledger": {
+              "pass": true,
+              "code": null,
+              "detail": null,
+              "ledger_state": "available"
+            },
+            "protocol": {
+              "pass": true,
+              "code": null,
+              "detail": null,
+              "checks": []
+            },
+            "idempotency": {
+              "pass": true,
+              "code": null,
+              "key": "idem-crosscheck-b-1"
+            }
+          },
+          "delivered_at_seq": 11
+        }
+      ],
+      "timeline": [
+        {
+          "seq": 6,
+          "type": "client_hello",
+          "decision": "negotiated",
+          "code": null
+        },
+        {
+          "seq": 7,
+          "type": "resumption_check",
+          "decision": "accepted",
+          "code": null
+        },
+        {
+          "seq": 8,
+          "type": "server_hello",
+          "decision": "selected",
+          "code": null
+        },
+        {
+          "seq": 9,
+          "type": "early_data",
+          "decision": "buffered",
+          "code": "ED-C-B-9-0"
+        },
+        {
+          "seq": 10,
+          "type": "server_finished",
+          "decision": "proof_valid",
+          "code": null
+        },
+        {
+          "seq": 11,
+          "type": "client_finished",
+          "decision": "proof_valid",
+          "code": null
+        }
+      ]
+    }
+  ],
+  "early_data_audit": [
+    {
+      "audit_id": "ED-C-B-9-0",
+      "seq": 9,
+      "connection_id": "C-B",
+      "event_type": "early_data",
+      "item_index": 0,
+      "ticket_id": "T-B",
+      "idempotency_key": "idem-crosscheck-b-1",
+      "payload": "BIZ-HELLO",
+      "bytes": 9,
+      "size_within_policy": true,
+      "decision": "accepted",
+      "disposition": "delivered",
+      "failure_code": null,
+      "all_failure_codes": [],
+      "gates": {
+        "ticket": {
+          "pass": true,
+          "code": null,
+          "detail": {
+            "existence": {
+              "pass": true,
+              "code": null,
+              "detail": null
+            },
+            "expiry": {
+              "pass": true,
+              "code": null,
+              "detail": null
+            },
+            "service": {
+              "pass": true,
+              "code": null,
+              "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+            }
+          }
+        },
+        "ledger": {
+          "pass": true,
+          "code": null,
+          "detail": null,
+          "ledger_state": "available"
+        },
+        "protocol": {
+          "pass": true,
+          "code": null,
+          "detail": null,
+          "checks": []
+        },
+        "idempotency": {
+          "pass": true,
+          "code": null,
+          "key": "idem-crosscheck-b-1"
+        }
+      },
+      "delivered_at_seq": 11
+    }
+  ],
+  "ledger_final": {
+    "T-B": {
+      "ticket_id": "T-B",
+      "state": "consumed",
+      "connection_id": "C-B",
+      "seq": 11,
+      "reserve_seq": 9,
+      "origin": "atomic_delivery_commit"
+    }
+  },
+  "ledger_trace": [
+    {
+      "seq": 9,
+      "ticket_id": "T-B",
+      "transition": "available->reserved",
+      "connection_id": "C-B",
+      "reason": "early_data_all_gates_passed"
+    },
+    {
+      "seq": 11,
+      "ticket_id": "T-B",
+      "transition": "reserved->consumed",
+      "connection_id": "C-B",
+      "reason": "delivery_and_ticket_consumption_atomic_commit"
+    }
+  ],
+  "idempotency_committed": {
+    "idem-crosscheck-b-1": {
+      "connection_id": "C-B",
+      "commit_seq": 11
+    }
+  },
+  "consistent_updates": [
+    {
+      "update_id": "RESULT-C-B",
+      "seq": 11,
+      "connection_id": "C-B",
+      "atomic": true,
+      "boundary": "both_client_and_server_finished_proofs_valid",
+      "delivery_audit_ids": [
+        "ED-C-B-9-0"
+      ],
+      "delivered_items": [
+        {
+          "audit_id": "ED-C-B-9-0",
+          "idempotency_key": "idem-crosscheck-b-1",
+          "payload": "BIZ-HELLO",
+          "bytes": 9
+        }
+      ],
+      "ticket_consumption": {
+        "ticket_id": "T-B",
+        "from_state": "reserved",
+        "to_state": "consumed",
+        "reserve_seq": 9,
+        "consume_seq": 11
+      },
+      "idempotency_committed_keys": [
+        "idem-crosscheck-b-1"
+      ]
+    }
+  ],
+  "findings": [],
+  "event_trace": [
+    {
+      "seq": 1,
+      "connection_id": "C-A",
+      "type": "client_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 2,
+      "connection_id": "C-A",
+      "type": "server_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 3,
+      "connection_id": "C-A",
+      "type": "certificate",
+      "outcome": "ok"
+    },
+    {
+      "seq": 4,
+      "connection_id": "C-A",
+      "type": "server_finished",
+      "outcome": "ok"
+    },
+    {
+      "seq": 5,
+      "connection_id": "C-A",
+      "type": "client_finished",
+      "outcome": "ok"
+    },
+    {
+      "seq": 6,
+      "connection_id": "C-B",
+      "type": "client_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 7,
+      "connection_id": "C-B",
+      "type": "resumption_check",
+      "outcome": "ok"
+    },
+    {
+      "seq": 8,
+      "connection_id": "C-B",
+      "type": "server_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 9,
+      "connection_id": "C-B",
+      "type": "early_data",
+      "outcome": "ok"
+    },
+    {
+      "seq": 10,
+      "connection_id": "C-B",
+      "type": "server_finished",
+      "outcome": "ok"
+    },
+    {
+      "seq": 11,
+      "connection_id": "C-B",
+      "type": "client_finished",
+      "outcome": "ok"
+    }
+  ],
+  "ticket_catalog": [
+    {
+      "ticket_id": "T-B",
+      "bound_service": "svc-pay-gateway",
+      "bound_alpn": "h2",
+      "bound_config_digest": "sha256:ef8435c23bf7277d",
+      "issued_seq": 0,
+      "expires_seq": 200,
+      "scope_note": "TLS1.3 + TLS_AES_256_GCM_SHA384 + h2"
+    }
+  ],
+  "issued_tickets": []
+}

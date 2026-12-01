@@ -1,0 +1,840 @@
+{
+  "tool": "tls-resume-handshake-adjudicator",
+  "version": "1.0.0",
+  "case_id": "05_failure_matrix",
+  "case_description": "失败判定矩阵（4 连接 / 18 事件 / 2 票据）：C-D 记录选择低于最低套件秩；C-E 预校验证书过期；C-F 早期数据已缓冲但客户端完成证明无效 → 缓冲丢弃且票据预留回滚；C-G 重放初始账本中已消费的 T-OLD → TICKET_REPLAY_CONSUMED 致命。用于核对确定性首失败码与原子回滚。",
+  "replay_clock": "event_seq_ascending",
+  "limits": {
+    "max_connections": 4,
+    "max_events": 26,
+    "max_tickets": 6
+  },
+  "policy": {
+    "service_id": "svc-pay-gateway",
+    "min_protocol": "TLS1.2",
+    "protocol_preference": [
+      "TLS1.3",
+      "TLS1.2"
+    ],
+    "min_cipher_rank": 28,
+    "cipher_preference": [
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256",
+      "TLS_AES_128_GCM_SHA256",
+      "ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_CHACHA20_POLY1305",
+      "ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+    ],
+    "allowed_alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alpn_preference": [
+      "h2",
+      "http/1.1"
+    ],
+    "require_alpn": true,
+    "early_data": {
+      "enabled": true,
+      "max_items": 16,
+      "max_bytes": 4096,
+      "require_idempotency_key": true
+    },
+    "ticket": {
+      "ttl_events": 200,
+      "allow_fallback": true
+    }
+  },
+  "summary": {
+    "connections_total": 4,
+    "connections_failed": 4,
+    "completed_full": 0,
+    "completed_resumed": 0,
+    "completed_via_full_fallback": 0,
+    "early_data_delivered_connections": 0,
+    "early_data_items_total": 1,
+    "early_data_delivered": 0,
+    "early_data_isolated": 0,
+    "early_data_buffered_pending": 0,
+    "early_data_discarded": 1,
+    "tickets_total_supplied": 2,
+    "tickets_consumed": [
+      "T-OLD"
+    ],
+    "consistent_result_updates": 0,
+    "findings_total": 7
+  },
+  "connections": [
+    {
+      "connection_id": "C-D",
+      "state": "FAILED",
+      "handshake_mode": "full",
+      "fell_back_to_full_handshake": false,
+      "recovery": null,
+      "negotiation": {
+        "protocol": "TLS1.3",
+        "cipher_group": "TLS_AES_256_GCM_SHA384",
+        "alpn": "h2",
+        "failures": [],
+        "protocol_common": [
+          "TLS1.3",
+          "TLS1.2"
+        ],
+        "cipher_common": [
+          "TLS_AES_256_GCM_SHA384"
+        ],
+        "alpn_common": [
+          "h2",
+          "http/1.1"
+        ]
+      },
+      "recorded_selection": {
+        "selected_protocol": "TLS1.2",
+        "selected_cipher_group": "RSA_WITH_3DES_EDE_CBC_SHA",
+        "selected_alpn": "http/1.1",
+        "handshake_mode": "full",
+        "ticket_id": null
+      },
+      "selection_validation_codes": [
+        "SEL_CIPHER_BELOW_MIN",
+        "SEL_NOT_ALLOWED_BY_POLICY"
+      ],
+      "certificate": {
+        "cert_id": "cert-ok-1",
+        "conclusion": "valid",
+        "accepted": true,
+        "supplied": {
+          "conclusion": "valid",
+          "subject": "pay.example",
+          "issuer": "Symbolic-CA"
+        }
+      },
+      "resumption": null,
+      "completion_proofs": {
+        "client_finished": {
+          "seq": 5,
+          "valid": true,
+          "proof": "valid"
+        },
+        "server_finished": {
+          "seq": 4,
+          "valid": true,
+          "proof": "valid"
+        },
+        "both_valid": true
+      },
+      "first_failure": {
+        "code": "SEL_CIPHER_BELOW_MIN",
+        "message": "选择的加密套件组低于服务最低安全秩（记录的服务端选择未通过策略/绑定校验）",
+        "seq": 2,
+        "event_type": "server_hello",
+        "detail": "记录的服务端选择未通过策略/绑定校验",
+        "recoverable": false
+      },
+      "early_data": [],
+      "timeline": [
+        {
+          "seq": 1,
+          "type": "client_hello",
+          "decision": "negotiated",
+          "code": null
+        },
+        {
+          "seq": 2,
+          "type": "server_hello",
+          "decision": "violation",
+          "code": "SEL_CIPHER_BELOW_MIN"
+        },
+        {
+          "seq": 3,
+          "type": "certificate",
+          "decision": "valid",
+          "code": null
+        },
+        {
+          "seq": 4,
+          "type": "server_finished",
+          "decision": "proof_valid",
+          "code": null
+        },
+        {
+          "seq": 5,
+          "type": "client_finished",
+          "decision": "proof_valid",
+          "code": null
+        }
+      ]
+    },
+    {
+      "connection_id": "C-E",
+      "state": "FAILED",
+      "handshake_mode": "full",
+      "fell_back_to_full_handshake": false,
+      "recovery": null,
+      "negotiation": {
+        "protocol": "TLS1.3",
+        "cipher_group": "TLS_AES_256_GCM_SHA384",
+        "alpn": "h2",
+        "failures": [],
+        "protocol_common": [
+          "TLS1.3"
+        ],
+        "cipher_common": [
+          "TLS_AES_256_GCM_SHA384"
+        ],
+        "alpn_common": [
+          "h2"
+        ]
+      },
+      "recorded_selection": {
+        "selected_protocol": "TLS1.3",
+        "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+        "selected_alpn": "h2",
+        "handshake_mode": "full",
+        "ticket_id": null
+      },
+      "selection_validation_codes": [],
+      "certificate": {
+        "cert_id": "cert-expired",
+        "conclusion": "expired",
+        "accepted": false,
+        "supplied": {
+          "conclusion": "expired",
+          "subject": "legacy.example",
+          "issuer": "Symbolic-CA"
+        }
+      },
+      "resumption": null,
+      "completion_proofs": {
+        "client_finished": {
+          "seq": 10,
+          "valid": true,
+          "proof": "valid"
+        },
+        "server_finished": {
+          "seq": 9,
+          "valid": true,
+          "proof": "valid"
+        },
+        "both_valid": true
+      },
+      "first_failure": {
+        "code": "CERT_INVALID",
+        "message": "预校验证书结论非有效（预校验证书结论=expired）",
+        "seq": 8,
+        "event_type": "certificate",
+        "detail": "预校验证书结论=expired",
+        "recoverable": false
+      },
+      "early_data": [],
+      "timeline": [
+        {
+          "seq": 6,
+          "type": "client_hello",
+          "decision": "negotiated",
+          "code": null
+        },
+        {
+          "seq": 7,
+          "type": "server_hello",
+          "decision": "selected",
+          "code": null
+        },
+        {
+          "seq": 8,
+          "type": "certificate",
+          "decision": "rejected",
+          "code": "CERT_INVALID:expired"
+        },
+        {
+          "seq": 9,
+          "type": "server_finished",
+          "decision": "proof_valid",
+          "code": null
+        },
+        {
+          "seq": 10,
+          "type": "client_finished",
+          "decision": "proof_valid",
+          "code": null
+        }
+      ]
+    },
+    {
+      "connection_id": "C-F",
+      "state": "FAILED",
+      "handshake_mode": "resumed",
+      "fell_back_to_full_handshake": false,
+      "recovery": null,
+      "negotiation": {
+        "protocol": "TLS1.3",
+        "cipher_group": "TLS_AES_256_GCM_SHA384",
+        "alpn": "h2",
+        "failures": [],
+        "protocol_common": [
+          "TLS1.3"
+        ],
+        "cipher_common": [
+          "TLS_AES_256_GCM_SHA384"
+        ],
+        "alpn_common": [
+          "h2"
+        ]
+      },
+      "recorded_selection": {
+        "selected_protocol": "TLS1.3",
+        "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+        "selected_alpn": "h2",
+        "handshake_mode": "resumed",
+        "ticket_id": "T-F"
+      },
+      "selection_validation_codes": [],
+      "certificate": null,
+      "resumption": {
+        "seq": 12,
+        "ticket_id": "T-F",
+        "recorded_conclusion": "ok",
+        "adjudicated": "accepted",
+        "adjudicated_code": null,
+        "checks": {
+          "existence": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "expiry": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "service": {
+            "pass": true,
+            "code": null,
+            "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+          },
+          "alpn": {
+            "pass": true,
+            "code": null,
+            "detail": "bound='h2' current='h2'"
+          },
+          "config_digest": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "ledger": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          }
+        }
+      },
+      "completion_proofs": {
+        "client_finished": {
+          "seq": 16,
+          "valid": false,
+          "proof": "invalid"
+        },
+        "server_finished": {
+          "seq": 15,
+          "valid": true,
+          "proof": "valid"
+        },
+        "both_valid": false
+      },
+      "first_failure": {
+        "code": "FINISHED_PROOF_INVALID_CLIENT",
+        "message": "客户端完成证明校验结论为无效（client 完成证明校验结论='invalid'）",
+        "seq": 16,
+        "event_type": "client_finished",
+        "detail": "client 完成证明校验结论='invalid'",
+        "recoverable": false
+      },
+      "early_data": [
+        {
+          "audit_id": "ED-C-F-14-0",
+          "seq": 14,
+          "connection_id": "C-F",
+          "event_type": "early_data",
+          "item_index": 0,
+          "ticket_id": "T-F",
+          "idempotency_key": "idem-f-rollback-1",
+          "payload": "ORDER-F-7",
+          "bytes": 9,
+          "size_within_policy": true,
+          "decision": "accepted",
+          "disposition": "discarded_after_connection_failure",
+          "failure_code": null,
+          "all_failure_codes": [],
+          "gates": {
+            "ticket": {
+              "pass": true,
+              "code": null,
+              "detail": {
+                "existence": {
+                  "pass": true,
+                  "code": null,
+                  "detail": null
+                },
+                "expiry": {
+                  "pass": true,
+                  "code": null,
+                  "detail": null
+                },
+                "service": {
+                  "pass": true,
+                  "code": null,
+                  "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+                }
+              }
+            },
+            "ledger": {
+              "pass": true,
+              "code": null,
+              "detail": null,
+              "ledger_state": "available"
+            },
+            "protocol": {
+              "pass": true,
+              "code": null,
+              "detail": null,
+              "checks": []
+            },
+            "idempotency": {
+              "pass": true,
+              "code": null,
+              "key": "idem-f-rollback-1"
+            }
+          },
+          "delivered_at_seq": null
+        }
+      ],
+      "timeline": [
+        {
+          "seq": 11,
+          "type": "client_hello",
+          "decision": "negotiated",
+          "code": null
+        },
+        {
+          "seq": 12,
+          "type": "resumption_check",
+          "decision": "accepted",
+          "code": null
+        },
+        {
+          "seq": 13,
+          "type": "server_hello",
+          "decision": "selected",
+          "code": null
+        },
+        {
+          "seq": 14,
+          "type": "early_data",
+          "decision": "buffered",
+          "code": "ED-C-F-14-0"
+        },
+        {
+          "seq": 15,
+          "type": "server_finished",
+          "decision": "proof_valid",
+          "code": null
+        },
+        {
+          "seq": 16,
+          "type": "client_finished",
+          "decision": "invalid_proof",
+          "code": "FINISHED_PROOF_INVALID_CLIENT"
+        }
+      ]
+    },
+    {
+      "connection_id": "C-G",
+      "state": "FAILED",
+      "handshake_mode": null,
+      "fell_back_to_full_handshake": false,
+      "recovery": null,
+      "negotiation": {
+        "protocol": "TLS1.3",
+        "cipher_group": "TLS_AES_256_GCM_SHA384",
+        "alpn": "h2",
+        "failures": [],
+        "protocol_common": [
+          "TLS1.3"
+        ],
+        "cipher_common": [
+          "TLS_AES_256_GCM_SHA384"
+        ],
+        "alpn_common": [
+          "h2"
+        ]
+      },
+      "recorded_selection": null,
+      "selection_validation_codes": [],
+      "certificate": null,
+      "resumption": {
+        "seq": 18,
+        "ticket_id": "T-OLD",
+        "recorded_conclusion": "ok",
+        "adjudicated": "rejected",
+        "adjudicated_code": "TICKET_REPLAY_CONSUMED",
+        "checks": {
+          "existence": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "expiry": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "service": {
+            "pass": true,
+            "code": null,
+            "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+          },
+          "alpn": {
+            "pass": true,
+            "code": null,
+            "detail": "bound='h2' current='h2'"
+          },
+          "config_digest": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "ledger": {
+            "pass": false,
+            "code": "TICKET_REPLAY_CONSUMED",
+            "detail": "票据已由连接 C-PRIOR 在 seq=0 消费"
+          }
+        }
+      },
+      "completion_proofs": {
+        "client_finished": null,
+        "server_finished": null,
+        "both_valid": false
+      },
+      "first_failure": {
+        "code": "TICKET_REPLAY_CONSUMED",
+        "message": "同一票据已在防重放账本中消费（重放）（恢复校验独立复核未通过）",
+        "seq": 18,
+        "event_type": "resumption_check",
+        "detail": "恢复校验独立复核未通过",
+        "recoverable": false
+      },
+      "early_data": [],
+      "timeline": [
+        {
+          "seq": 17,
+          "type": "client_hello",
+          "decision": "negotiated",
+          "code": null
+        },
+        {
+          "seq": 18,
+          "type": "resumption_check",
+          "decision": "rejected",
+          "code": "TICKET_REPLAY_CONSUMED"
+        }
+      ]
+    }
+  ],
+  "early_data_audit": [
+    {
+      "audit_id": "ED-C-F-14-0",
+      "seq": 14,
+      "connection_id": "C-F",
+      "event_type": "early_data",
+      "item_index": 0,
+      "ticket_id": "T-F",
+      "idempotency_key": "idem-f-rollback-1",
+      "payload": "ORDER-F-7",
+      "bytes": 9,
+      "size_within_policy": true,
+      "decision": "accepted",
+      "disposition": "discarded_after_connection_failure",
+      "failure_code": null,
+      "all_failure_codes": [],
+      "gates": {
+        "ticket": {
+          "pass": true,
+          "code": null,
+          "detail": {
+            "existence": {
+              "pass": true,
+              "code": null,
+              "detail": null
+            },
+            "expiry": {
+              "pass": true,
+              "code": null,
+              "detail": null
+            },
+            "service": {
+              "pass": true,
+              "code": null,
+              "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+            }
+          }
+        },
+        "ledger": {
+          "pass": true,
+          "code": null,
+          "detail": null,
+          "ledger_state": "available"
+        },
+        "protocol": {
+          "pass": true,
+          "code": null,
+          "detail": null,
+          "checks": []
+        },
+        "idempotency": {
+          "pass": true,
+          "code": null,
+          "key": "idem-f-rollback-1"
+        }
+      },
+      "delivered_at_seq": null
+    }
+  ],
+  "ledger_final": {
+    "T-OLD": {
+      "ticket_id": "T-OLD",
+      "state": "consumed",
+      "connection_id": "C-PRIOR",
+      "seq": 0,
+      "origin": "initial_ledger"
+    },
+    "T-F": {
+      "ticket_id": "T-F",
+      "state": "available",
+      "connection_id": null,
+      "seq": 18,
+      "origin": "rollback_after_failure"
+    }
+  },
+  "ledger_trace": [
+    {
+      "seq": 14,
+      "ticket_id": "T-F",
+      "transition": "available->reserved",
+      "connection_id": "C-F",
+      "reason": "early_data_all_gates_passed"
+    },
+    {
+      "seq": 18,
+      "ticket_id": "T-F",
+      "transition": "reserved->available",
+      "connection_id": "C-F",
+      "reason": "connection_failed_before_both_completion_proofs"
+    }
+  ],
+  "idempotency_committed": {},
+  "consistent_updates": [],
+  "findings": [
+    {
+      "seq": 2,
+      "connection_id": "C-D",
+      "event_type": "server_hello",
+      "code": "SEL_CIPHER_BELOW_MIN",
+      "message": "选择的加密套件组低于服务最低安全秩（记录的服务端选择未通过策略/绑定校验）",
+      "recoverable": false,
+      "first_failure_for_connection": true,
+      "detail": "记录的服务端选择未通过策略/绑定校验"
+    },
+    {
+      "seq": 8,
+      "connection_id": "C-E",
+      "event_type": "certificate",
+      "code": "CERT_INVALID",
+      "message": "预校验证书结论非有效（预校验证书结论=expired）",
+      "recoverable": false,
+      "first_failure_for_connection": true,
+      "detail": "预校验证书结论=expired"
+    },
+    {
+      "seq": 16,
+      "connection_id": "C-F",
+      "event_type": "client_finished",
+      "code": "FINISHED_PROOF_INVALID_CLIENT",
+      "message": "客户端完成证明校验结论为无效（client 完成证明校验结论='invalid'）",
+      "recoverable": false,
+      "first_failure_for_connection": true,
+      "detail": "client 完成证明校验结论='invalid'"
+    },
+    {
+      "seq": 18,
+      "connection_id": "C-G",
+      "event_type": "resumption_check",
+      "code": "RESUME_CLAIM_CONFLICT",
+      "message": "记录声称的恢复结论与独立复核不一致（记录声称='ok'；独立复核=rejected:TICKET_REPLAY_CONSUMED）",
+      "recoverable": false,
+      "first_failure_for_connection": false,
+      "detail": "记录声称='ok'；独立复核=rejected:TICKET_REPLAY_CONSUMED"
+    },
+    {
+      "seq": 18,
+      "connection_id": "C-G",
+      "event_type": "resumption_check",
+      "code": "TICKET_REPLAY_CONSUMED",
+      "message": "同一票据已在防重放账本中消费（重放）（恢复校验独立复核未通过）",
+      "recoverable": false,
+      "first_failure_for_connection": true,
+      "detail": "恢复校验独立复核未通过"
+    },
+    {
+      "seq": 18,
+      "connection_id": "C-G",
+      "event_type": "finalize",
+      "code": "COMPLETION_PROOF_MISSING_CLIENT",
+      "message": "回放结束仍缺少客户端完成证明（回放结束未见 client_finished）",
+      "recoverable": false,
+      "first_failure_for_connection": false,
+      "detail": "回放结束未见 client_finished"
+    },
+    {
+      "seq": 18,
+      "connection_id": "C-G",
+      "event_type": "finalize",
+      "code": "COMPLETION_PROOF_MISSING_SERVER",
+      "message": "回放结束仍缺少服务端完成证明（回放结束未见 server_finished）",
+      "recoverable": false,
+      "first_failure_for_connection": false,
+      "detail": "回放结束未见 server_finished"
+    }
+  ],
+  "event_trace": [
+    {
+      "seq": 1,
+      "connection_id": "C-D",
+      "type": "client_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 2,
+      "connection_id": "C-D",
+      "type": "server_hello",
+      "outcome": "SEL_CIPHER_BELOW_MIN"
+    },
+    {
+      "seq": 3,
+      "connection_id": "C-D",
+      "type": "certificate",
+      "outcome": "ok"
+    },
+    {
+      "seq": 4,
+      "connection_id": "C-D",
+      "type": "server_finished",
+      "outcome": "ok"
+    },
+    {
+      "seq": 5,
+      "connection_id": "C-D",
+      "type": "client_finished",
+      "outcome": "ok"
+    },
+    {
+      "seq": 6,
+      "connection_id": "C-E",
+      "type": "client_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 7,
+      "connection_id": "C-E",
+      "type": "server_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 8,
+      "connection_id": "C-E",
+      "type": "certificate",
+      "outcome": "CERT_INVALID"
+    },
+    {
+      "seq": 9,
+      "connection_id": "C-E",
+      "type": "server_finished",
+      "outcome": "ok"
+    },
+    {
+      "seq": 10,
+      "connection_id": "C-E",
+      "type": "client_finished",
+      "outcome": "ok"
+    },
+    {
+      "seq": 11,
+      "connection_id": "C-F",
+      "type": "client_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 12,
+      "connection_id": "C-F",
+      "type": "resumption_check",
+      "outcome": "ok"
+    },
+    {
+      "seq": 13,
+      "connection_id": "C-F",
+      "type": "server_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 14,
+      "connection_id": "C-F",
+      "type": "early_data",
+      "outcome": "ok"
+    },
+    {
+      "seq": 15,
+      "connection_id": "C-F",
+      "type": "server_finished",
+      "outcome": "ok"
+    },
+    {
+      "seq": 16,
+      "connection_id": "C-F",
+      "type": "client_finished",
+      "outcome": "FINISHED_PROOF_INVALID_CLIENT"
+    },
+    {
+      "seq": 17,
+      "connection_id": "C-G",
+      "type": "client_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 18,
+      "connection_id": "C-G",
+      "type": "resumption_check",
+      "outcome": "TICKET_REPLAY_CONSUMED"
+    }
+  ],
+  "ticket_catalog": [
+    {
+      "ticket_id": "T-F",
+      "bound_service": "svc-pay-gateway",
+      "bound_alpn": "h2",
+      "bound_config_digest": "sha256:ef8435c23bf7277d",
+      "issued_seq": 0,
+      "expires_seq": 200
+    },
+    {
+      "ticket_id": "T-OLD",
+      "bound_service": "svc-pay-gateway",
+      "bound_alpn": "h2",
+      "bound_config_digest": "sha256:ef8435c23bf7277d",
+      "issued_seq": 0,
+      "expires_seq": 200,
+      "scope_note": "回放前已被历史连接 C-PRIOR 成功交付消费"
+    }
+  ],
+  "issued_tickets": []
+}

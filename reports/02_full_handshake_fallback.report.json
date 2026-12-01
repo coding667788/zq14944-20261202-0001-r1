@@ -1,0 +1,307 @@
+{
+  "tool": "tls-resume-handshake-adjudicator",
+  "version": "1.0.0",
+  "case_id": "02_full_handshake_fallback",
+  "case_description": "完整握手回退：T-FB 绑定的安全配置摘要是旧 TLS1.2/ECDHE-AES128 配置，本次按策略协商到 TLS1.3/AES256，摘要不一致属合规恢复失败；服务端切回完整握手、校验证书与双方完成证明后成功，并签发绑定新配置摘要的 T-NEW。",
+  "replay_clock": "event_seq_ascending",
+  "limits": {
+    "max_connections": 4,
+    "max_events": 26,
+    "max_tickets": 6
+  },
+  "policy": {
+    "service_id": "svc-pay-gateway",
+    "min_protocol": "TLS1.2",
+    "protocol_preference": [
+      "TLS1.3",
+      "TLS1.2"
+    ],
+    "min_cipher_rank": 28,
+    "cipher_preference": [
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256",
+      "TLS_AES_128_GCM_SHA256",
+      "ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "ECDHE_RSA_WITH_CHACHA20_POLY1305",
+      "ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+    ],
+    "allowed_alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alpn_preference": [
+      "h2",
+      "http/1.1"
+    ],
+    "require_alpn": true,
+    "early_data": {
+      "enabled": true,
+      "max_items": 16,
+      "max_bytes": 4096,
+      "require_idempotency_key": true
+    },
+    "ticket": {
+      "ttl_events": 200,
+      "allow_fallback": true
+    }
+  },
+  "summary": {
+    "connections_total": 1,
+    "connections_failed": 0,
+    "completed_full": 0,
+    "completed_resumed": 0,
+    "completed_via_full_fallback": 1,
+    "early_data_delivered_connections": 0,
+    "early_data_items_total": 0,
+    "early_data_delivered": 0,
+    "early_data_isolated": 0,
+    "early_data_buffered_pending": 0,
+    "early_data_discarded": 0,
+    "tickets_total_supplied": 2,
+    "tickets_consumed": [],
+    "consistent_result_updates": 0,
+    "findings_total": 1
+  },
+  "connections": [
+    {
+      "connection_id": "C1",
+      "state": "COMPLETED_FULL_AFTER_RESUME_FAILURE",
+      "handshake_mode": "full",
+      "fell_back_to_full_handshake": true,
+      "recovery": {
+        "from_code": "TICKET_CONFIG_DIGEST_MISMATCH",
+        "via": "full_handshake",
+        "at_seq": 3,
+        "policy_allows_fallback": true
+      },
+      "negotiation": {
+        "protocol": "TLS1.3",
+        "cipher_group": "TLS_AES_256_GCM_SHA384",
+        "alpn": "h2",
+        "failures": [],
+        "protocol_common": [
+          "TLS1.3",
+          "TLS1.2"
+        ],
+        "cipher_common": [
+          "TLS_AES_256_GCM_SHA384"
+        ],
+        "alpn_common": [
+          "h2"
+        ]
+      },
+      "recorded_selection": {
+        "selected_protocol": "TLS1.3",
+        "selected_cipher_group": "TLS_AES_256_GCM_SHA384",
+        "selected_alpn": "h2",
+        "handshake_mode": "full",
+        "ticket_id": "T-FB"
+      },
+      "selection_validation_codes": [],
+      "certificate": {
+        "cert_id": "cert-ok-1",
+        "conclusion": "valid",
+        "accepted": true,
+        "supplied": {
+          "conclusion": "valid",
+          "subject": "pay.example",
+          "issuer": "Symbolic-CA"
+        }
+      },
+      "resumption": {
+        "seq": 2,
+        "ticket_id": "T-FB",
+        "recorded_conclusion": "TICKET_CONFIG_DIGEST_MISMATCH",
+        "adjudicated": "rejected",
+        "adjudicated_code": "TICKET_CONFIG_DIGEST_MISMATCH",
+        "checks": {
+          "existence": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "expiry": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          },
+          "service": {
+            "pass": true,
+            "code": null,
+            "detail": "bound='svc-pay-gateway' policy='svc-pay-gateway'"
+          },
+          "alpn": {
+            "pass": true,
+            "code": null,
+            "detail": "bound='h2' current='h2'"
+          },
+          "config_digest": {
+            "pass": false,
+            "code": "TICKET_CONFIG_DIGEST_MISMATCH",
+            "detail": "bound=sha256:866dcf6b30acdb21 actual=sha256:ef8435c23bf7277d (TLS1.3/TLS_AES_256_GCM_SHA384)"
+          },
+          "ledger": {
+            "pass": true,
+            "code": null,
+            "detail": null
+          }
+        }
+      },
+      "completion_proofs": {
+        "client_finished": {
+          "seq": 7,
+          "valid": true,
+          "proof": "valid"
+        },
+        "server_finished": {
+          "seq": 6,
+          "valid": true,
+          "proof": "valid"
+        },
+        "both_valid": true
+      },
+      "first_failure": {
+        "code": "TICKET_CONFIG_DIGEST_MISMATCH",
+        "message": "票据绑定的安全配置摘要与当前协商配置不一致（恢复校验独立复核未通过）",
+        "seq": 2,
+        "event_type": "resumption_check",
+        "detail": "恢复校验独立复核未通过",
+        "recoverable": true
+      },
+      "early_data": [],
+      "timeline": [
+        {
+          "seq": 1,
+          "type": "client_hello",
+          "decision": "negotiated",
+          "code": null
+        },
+        {
+          "seq": 2,
+          "type": "resumption_check",
+          "decision": "rejected",
+          "code": "TICKET_CONFIG_DIGEST_MISMATCH"
+        },
+        {
+          "seq": 3,
+          "type": "server_hello",
+          "decision": "selected",
+          "code": null
+        },
+        {
+          "seq": 4,
+          "type": "certificate",
+          "decision": "valid",
+          "code": null
+        },
+        {
+          "seq": 5,
+          "type": "ticket_issue",
+          "decision": "issued",
+          "code": "T-NEW"
+        },
+        {
+          "seq": 6,
+          "type": "server_finished",
+          "decision": "proof_valid",
+          "code": null
+        },
+        {
+          "seq": 7,
+          "type": "client_finished",
+          "decision": "proof_valid",
+          "code": null
+        }
+      ]
+    }
+  ],
+  "early_data_audit": [],
+  "ledger_final": {},
+  "ledger_trace": [],
+  "idempotency_committed": {},
+  "consistent_updates": [],
+  "findings": [
+    {
+      "seq": 2,
+      "connection_id": "C1",
+      "event_type": "resumption_check",
+      "code": "TICKET_CONFIG_DIGEST_MISMATCH",
+      "message": "票据绑定的安全配置摘要与当前协商配置不一致（恢复校验独立复核未通过）",
+      "recoverable": true,
+      "first_failure_for_connection": true,
+      "detail": "恢复校验独立复核未通过"
+    }
+  ],
+  "event_trace": [
+    {
+      "seq": 1,
+      "connection_id": "C1",
+      "type": "client_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 2,
+      "connection_id": "C1",
+      "type": "resumption_check",
+      "outcome": "TICKET_CONFIG_DIGEST_MISMATCH"
+    },
+    {
+      "seq": 3,
+      "connection_id": "C1",
+      "type": "server_hello",
+      "outcome": "ok"
+    },
+    {
+      "seq": 4,
+      "connection_id": "C1",
+      "type": "certificate",
+      "outcome": "ok"
+    },
+    {
+      "seq": 5,
+      "connection_id": "C1",
+      "type": "ticket_issue",
+      "outcome": "ok"
+    },
+    {
+      "seq": 6,
+      "connection_id": "C1",
+      "type": "server_finished",
+      "outcome": "ok"
+    },
+    {
+      "seq": 7,
+      "connection_id": "C1",
+      "type": "client_finished",
+      "outcome": "ok"
+    }
+  ],
+  "ticket_catalog": [
+    {
+      "ticket_id": "T-FB",
+      "bound_service": "svc-pay-gateway",
+      "bound_alpn": "h2",
+      "bound_config_digest": "sha256:866dcf6b30acdb21",
+      "issued_seq": 0,
+      "expires_seq": 200,
+      "scope_note": "旧会话 TLS1.2 + ECDHE_RSA_WITH_AES_128_GCM_SHA256 + h2"
+    },
+    {
+      "ticket_id": "T-NEW",
+      "bound_service": "svc-pay-gateway",
+      "bound_alpn": "h2",
+      "bound_config_digest": "sha256:ef8435c23bf7277d",
+      "issued_seq": 5,
+      "expires_seq": 205,
+      "scope_note": "回退完整握手后新签发：TLS1.3 + TLS_AES_256_GCM_SHA384 + h2"
+    }
+  ],
+  "issued_tickets": [
+    {
+      "seq": 5,
+      "connection_id": "C1",
+      "ticket_id": "T-NEW"
+    }
+  ]
+}
